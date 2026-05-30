@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد ميلاد سعيد يا أحلى ماما</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo+Play:wght@700&family=Changa:wght@500&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #4a0e17; 
+            font-family: 'Cairo Play', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .intro-text {
+            color: #ffffff;
+            font-size: 24px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            min-height: 40px;
+        }
+
+        .envelope-wrapper {
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .envelope {
+            width: 150px;
+            height: 100px;
+            background-color: #fff8e7;
+            border: 4px solid #000;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 71px solid transparent;
+            border-right: 71px solid transparent;
+            border-top: 50px solid #ecdcb9;
+        }
+
+        .click-btn {
+            background-color: #fff;
+            color: #4a0e17;
+            border: 3px solid #000;
+            padding: 10px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 25px;
+            box-shadow: 4px 4px 0px #000;
+            font-family: sans-serif; 
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .letter {
+            display: none; 
+            background: #fff8e7; 
+            border: 4px solid #000;
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.3);
+            padding: 30px;
+            width: 90%;
+            max-height: 75vh;
+            overflow-y: auto;
+            border-radius: 8px;
+            font-family: 'Changa', sans-serif; 
+            font-size: 19px;
+            color: #2b1115;
+            line-height: 2; 
+            text-align: right;
+            transform: scale(0);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .letter.show {
+            display: block;
+            transform: scale(1);
+        }
+
+        .message-line {
+            margin-bottom: 15px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="intro-stage">
+            <div class="intro-text" id="intro-message"></div>
+            
+            <div class="envelope-wrapper" id="envelope-area">
+                <div class="envelope"></div>
+                <button class="click-btn" onclick="openLetter()">Click Here</button>
+            </div>
+        </div>
+
+        <div class="letter" id="letter-stage">
+            <div id="main-message"></div>
+        </div>
+    </div>
+
+    <script>
+        const introText = "دي رسالة ليكي بخصوص عيد ميلادك..";
+        
+        const messageParagraphs = [
+            "أنا مش بعرف أكتب أوي.. بس حبيت أعملك حاجة جديدة في عيد ميلادك، وأقولك إن أنا فرحانة أوي إنك صاحبتي وفرحانة بوجودك جداً في حياتي.",
+            "وبدعيلك دايماً في صلاتي إنك تبقي راضية وسعيدة، وإن حياتك الجاية تكون فيها كل حاجة نفسك فيها واللي تبقي فرحانة ومرتاحة فيها.",
+            "وبدعي إن أشوفك بتكبري قدامي.. مش إنك تعجزي! بس أشوفك بتتخرجي، وأحضر أول طفل ليكي.. وبتمنى من كل قلبي إن أفضل صاحبتك علشان أحضر لحظات حلوة زي ديه معاكي.",
+            "وأنا آسفة على كل مرة دايقتك فيها وأنتِ عديتيهالي ومزعلتيش مني..",
+            "كل سنة وأنتِ طيبة يا أحلى وأجمل ماما في الدنيا كلها!",
+            "بنتك: ملك الطرش"
+        ];
+
+        const introContainer = document.getElementById('intro-message');
+        const envelopeArea = document.getElementById('envelope-area');
+        const introStage = document.getElementById('intro-stage');
+        const letterStage = document.getElementById('letter-stage');
+        const mainContainer = document.getElementById('main-message');
+
+        // كود الصوت الواقعي
+        let audioCtx;
+        function playTypeSound() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine'; 
+            const randomFreq = 130 + Math.random() * 30; 
+            osc.frequency.setValueAtTime(randomFreq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.015, audioCtx.currentTime); 
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.03);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.03);
+        }
+
+        let i = 0;
+        // المقدمة بتظهر دلوقتي صامتة عشان المتصفح ميعلقش الصفحة
+        function typeIntro() {
+            if (i < introText.length) {
+                introContainer.innerHTML += introText.charAt(i);
+                i++;
+                setTimeout(typeIntro, 80);
+            } else {
+                envelopeArea.style.display = 'block';
+                setTimeout(() => {
+                    envelopeArea.style.opacity = '1';
+                }, 100);
+            }
+        }
+
+        // أول ما تضغط على الزرار الصوت بيشتغل علطول ب ثبات كامل
+        function openLetter() {
+            // تفعيل الصوت عند الضغط
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            introStage.style.display = 'none'; 
+            letterStage.classList.add('show'); 
+            setTimeout(startLetterWriting, 600); 
+        }
+
+        let paraIndex = 0;
+        let charIndex = 0;
+        let currentSpan;
+
+        function startLetterWriting() {
+            if (paraIndex < messageParagraphs.length) {
+                if (charIndex === 0) {
+                    currentSpan = document.createElement('span');
+                    currentSpan.className = 'message-line';
+                    mainContainer.appendChild(currentSpan);
+                }
+
+                let currentText = messageParagraphs[paraIndex];
+                
+                if (charIndex < currentText.length) {
+                    currentSpan.innerHTML += currentText.charAt(charIndex);
+                    playTypeSound(); 
+                    charIndex++;
+                    setTimeout(startLetterWriting, 60); 
+                } else {
+                    paraIndex++;
+                    charIndex = 0;
+                    setTimeout(startLetterWriting, 600); 
+                }
+            }
+        }
+
+        window.onload = typeIntro;
+    </script>
+
+</body>
+</html>
